@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Journey Map</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --kfc-red: #E8001C;
+    --kfc-dark: #1A0A00;
+    --kfc-cream: #FFF8F0;
+    --kfc-gold: #F5A623;
+    --kfc-warm: #2D1500;
+    --stage-w: 180px;
+    --joy: #22C55E;
+    --neutral: #F59E0B;
+    --pain: #EF4444;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--kfc-dark);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--kfc-cream);
+    min-height: 100vh;
+    overflow-x: auto;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--kfc-red);
+    padding: 28px 48px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    right: -40px; top: -40px;
+    width: 200px; height: 200px;
+    border: 3px solid rgba(255,255,255,0.15);
+    border-radius: 50%;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    right: 40px; top: -80px;
+    width: 300px; height: 300px;
+    border: 3px solid rgba(255,255,255,0.08);
+    border-radius: 50%;
+  }
+  .logo-mark {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    color: white;
+    line-height: 1;
+    letter-spacing: 2px;
+  }
+  .logo-mark span { color: var(--kfc-gold); }
+  .header-meta {
+    border-left: 2px solid rgba(255,255,255,0.3);
+    padding-left: 24px;
+  }
+  .header-meta h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 3px;
+    color: white;
+  }
+  .header-meta p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    margin-top: 4px;
+    font-weight: 300;
+  }
+
+  /* PERSONA */
+  .persona-bar {
+    background: var(--kfc-warm);
+    padding: 20px 48px;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .persona-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--kfc-gold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .persona-avatar {
+    width: 52px; height: 52px;
+    background: var(--kfc-red);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+  .persona-info h2 {
+    font-size: 18px;
+    font-weight: 600;
+    color: white;
+  }
+  .persona-info p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+    margin-top: 2px;
+  }
+  .persona-tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-left: auto;
+  }
+  .tag {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.7);
+  }
+
+  /* MAIN JOURNEY */
+  .journey-wrapper {
+    padding: 32px 48px 48px;
+    overflow-x: auto;
+  }
+
+  .journey-grid {
+    display: grid;
+    grid-template-columns: 140px repeat(5, 1fr);
+    min-width: 1000px;
+    gap: 0;
+  }
+
+  /* Row labels */
+  .row-label {
+    display: flex;
+    align-items: center;
+    padding: 16px 16px 16px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .row-label-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    writing-mode: horizontal-tb;
+  }
+
+  /* Stage headers */
+  .stage-header {
+    padding: 16px 12px;
+    border-bottom: 3px solid var(--kfc-red);
+    border-left: 1px solid rgba(255,255,255,0.08);
+    text-align: center;
+    background: rgba(232,0,28,0.08);
+  }
+  .stage-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--kfc-red);
+    letter-spacing: 2px;
+  }
+  .stage-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 2px;
+    color: white;
+    margin-top: 4px;
+  }
+  .stage-icon { font-size: 20px; margin-top: 4px; }
+
+  /* Cells */
+  .cell {
+    padding: 14px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    border-left: 1px solid rgba(255,255,255,0.08);
+    font-size: 13px;
+    line-height: 1.5;
+    color: rgba(255,255,255,0.75);
+    vertical-align: top;
+    min-height: 80px;
+  }
+
+  /* Touchpoint chips */
+  .touchpoint {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(245,166,35,0.15);
+    border: 1px solid rgba(245,166,35,0.4);
+    color: var(--kfc-gold);
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    margin: 2px 2px 2px 0;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* Emotion row */
+  .emotion-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+    min-height: 90px;
+  }
+  .emotion-icon { font-size: 26px; }
+  .emotion-label {
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .emotion-bar {
+    width: 60px; height: 6px;
+    border-radius: 3px;
+    margin-top: 2px;
+  }
+  .joy-color { color: var(--joy); }
+  .neutral-color { color: var(--neutral); }
+  .pain-color { color: var(--pain); }
+  .bar-joy { background: var(--joy); }
+  .bar-neutral { background: var(--neutral); }
+  .bar-pain { background: var(--pain); }
+
+  /* Opportunity chips */
+  .opp {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 6px;
+    background: rgba(34,197,94,0.1);
+    border: 1px solid rgba(34,197,94,0.3);
+    color: #86EFAC;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    margin: 3px 0;
+    line-height: 1.4;
+    width: 100%;
+  }
+  .opp::before { content: '→'; flex-shrink: 0; }
+
+  /* EMOTION CURVE */
+  .curve-section {
+    padding: 0 48px 48px;
+  }
+  .curve-section h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 16px;
+  }
+  .curve-wrapper {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 24px;
+    min-width: 800px;
+  }
+
+  svg.curve { width: 100%; height: 120px; }
+
+  /* BLANK TEMPLATE */
+  .template-section {
+    padding: 0 48px 64px;
+  }
+  .template-section h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 16px;
+  }
+  /* NEUTRAL TEMPLATE VARIABLES */
+  :root {
+    --t-bg: #141414;
+    --t-surface: #1E1E1E;
+    --t-border: rgba(255,255,255,0.1);
+    --t-accent: #6C8EBF;
+    --t-accent2: #8BB8A8;
+    --t-text: rgba(255,255,255,0.75);
+    --t-muted: rgba(255,255,255,0.35);
+  }
+
+  /* TEMPLATE SECTION override background */
+  .template-section {
+    background: var(--t-bg);
+    padding: 32px 48px 64px;
+    margin-top: 0;
+  }
+
+  /* COMPANY NAME INPUT */
+  .company-bar {
+    background: var(--t-surface);
+    border: 1px solid var(--t-border);
+    border-radius: 10px;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    max-width: 520px;
+  }
+  .company-bar label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--t-accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .company-bar input {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid var(--t-accent);
+    color: white;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 3px;
+    outline: none;
+    width: 100%;
+    padding-bottom: 4px;
+  }
+  .company-bar input::placeholder { color: rgba(255,255,255,0.2); }
+
+  /* PERSONA EDITABLE */
+  .persona-edit-bar {
+    background: var(--t-surface);
+    border: 1px solid var(--t-border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: start;
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+  .persona-edit-bar .pe-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--t-accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding-top: 6px;
+    white-space: nowrap;
+  }
+  .pe-avatar-picker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .pe-avatar-display {
+    width: 52px; height: 52px;
+    background: var(--t-surface);
+    border: 2px solid var(--t-border);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    flex-shrink: 0;
+  }
+  .pe-avatar-display:hover { border-color: var(--t-accent); }
+  .pe-avatar-hint {
+    font-size: 10px;
+    color: var(--t-muted);
+    font-family: 'DM Mono', monospace;
+    text-align: center;
+  }
+  .avatar-options {
+    display: none;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+    max-width: 200px;
+  }
+  .avatar-options.open { display: flex; }
+  .avatar-opt {
+    font-size: 22px;
+    cursor: pointer;
+    padding: 3px;
+    border-radius: 6px;
+    transition: background 0.15s;
+  }
+  .avatar-opt:hover { background: rgba(255,255,255,0.1); }
+  .pe-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .pe-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .pe-field label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--t-muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .pe-field input, .pe-field textarea {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--t-border);
+    border-radius: 6px;
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 7px 10px;
+    outline: none;
+    resize: none;
+    transition: border-color 0.2s;
+  }
+  .pe-field input:focus, .pe-field textarea:focus { border-color: var(--t-accent); }
+  .pe-field input::placeholder, .pe-field textarea::placeholder { color: rgba(255,255,255,0.2); }
+  .pe-field.full { grid-column: 1 / -1; }
+  .pe-tags-area {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 220px;
+  }
+  .pe-tags-area label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--t-muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .pe-tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .pe-tag-item {
+    background: rgba(108,142,191,0.12);
+    border: 1px solid rgba(108,142,191,0.3);
+    border-radius: 20px;
+    padding: 3px 10px 3px 6px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.7);
+    display: flex; align-items: center; gap: 4px;
+    cursor: default;
+  }
+  .pe-tag-remove {
+    cursor: pointer;
+    color: var(--t-muted);
+    font-size: 14px;
+    line-height: 1;
+    transition: color 0.15s;
+  }
+  .pe-tag-remove:hover { color: #EF4444; }
+  .pe-tag-input {
+    background: rgba(255,255,255,0.04);
+    border: 1px dashed var(--t-border);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 12px;
+    color: white;
+    outline: none;
+    width: 120px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .pe-tag-input::placeholder { color: rgba(255,255,255,0.2); }
+
+  /* EMOJI PICKER — neutral */
+  .emoji-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 14px 10px;
+    min-height: 90px;
+    border: 1px solid rgba(255,255,255,0.07);
+    background: #181818;
+  }
+  .emoji-options {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .emoji-btn {
+    background: rgba(255,255,255,0.05);
+    border: 2px solid transparent;
+    border-radius: 8px;
+    font-size: 22px;
+    cursor: pointer;
+    padding: 4px 6px;
+    transition: all 0.15s;
+    line-height: 1;
+  }
+  .emoji-btn:hover { background: rgba(255,255,255,0.1); transform: scale(1.15); }
+  .emoji-btn.selected {
+    border-color: #6C8EBF;
+    background: rgba(108,142,191,0.15);
+    transform: scale(1.1);
+  }
+  .emoji-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.3);
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* BLANK GRID — neutral */
+  .blank-grid {
+    display: grid;
+    grid-template-columns: 140px repeat(5, 1fr);
+    min-width: 1000px;
+    gap: 0;
+  }
+  .blank-header {
+    padding: 14px 12px;
+    background: #1E1E1E;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-bottom: 3px solid #6C8EBF;
+    text-align: center;
+  }
+  .blank-header input {
+    background: transparent;
+    border: none;
+    border-bottom: 1px dashed rgba(255,255,255,0.2);
+    color: white;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+    text-align: center;
+    width: 100%;
+    outline: none;
+  }
+  .blank-header input::placeholder { color: rgba(255,255,255,0.2); }
+  .blank-cell {
+    border: 1px solid rgba(255,255,255,0.07);
+    min-height: 80px;
+    padding: 10px;
+    background: #181818;
+  }
+  .blank-cell textarea {
+    background: transparent;
+    border: none;
+    color: rgba(255,255,255,0.65);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    width: 100%;
+    height: 100%;
+    min-height: 60px;
+    resize: none;
+    outline: none;
+    line-height: 1.5;
+  }
+  .blank-cell textarea::placeholder { color: rgba(255,255,255,0.15); }
+  .blank-row-label {
+    display: flex; align-items: center;
+    padding: 10px 12px 10px 0;
+    border: 1px solid rgba(255,255,255,0.05);
+    background: #141414;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding-left: 8px;
+  }
+
+  /* CHIP CELLS — touchpoints & pain points & opp */
+  .chip-cell {
+    border: 1px solid rgba(255,255,255,0.07);
+    padding: 10px;
+    background: #181818;
+    min-height: 90px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .chip-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    min-height: 24px;
+  }
+  .chip-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px 3px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    cursor: default;
+    animation: chipIn 0.15s ease;
+  }
+  @keyframes chipIn { from { opacity:0; transform:scale(0.85); } to { opacity:1; transform:scale(1); } }
+  .chip-tag.tp-tag {
+    background: rgba(108,142,191,0.15);
+    border: 1px solid rgba(108,142,191,0.4);
+    color: #9BB8D4;
+  }
+  .chip-tag.pp-tag {
+    background: rgba(191,108,108,0.12);
+    border: 1px solid rgba(191,108,108,0.4);
+    color: #D49B9B;
+  }
+  .chip-tag.opp-tag {
+    background: rgba(139,184,168,0.12);
+    border: 1px solid rgba(139,184,168,0.35);
+    color: #8BB8A8;
+  }
+  .chip-tag .chip-remove {
+    font-size: 13px;
+    line-height: 1;
+    color: rgba(255,255,255,0.25);
+    cursor: pointer;
+    transition: color 0.15s;
+    padding: 0 2px;
+  }
+  .chip-tag .chip-remove:hover { color: #EF4444; }
+  .chip-input-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .chip-input {
+    background: transparent;
+    border: none;
+    border-bottom: 1px dashed rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.6);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    outline: none;
+    width: 100%;
+    padding: 3px 0;
+  }
+  .chip-input::placeholder { color: rgba(255,255,255,0.15); }
+  .chip-add-btn {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.4);
+    border-radius: 4px;
+    width: 20px; height: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s, color 0.15s;
+    line-height: 1;
+  }
+  .chip-add-btn:hover { background: rgba(255,255,255,0.12); color: white; }
+
+  /* ACTION CELLS */
+  .action-cell {
+    border: 1px solid rgba(255,255,255,0.07);
+    padding: 10px;
+    background: #181818;
+    min-height: 90px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .action-items { display: flex; flex-direction: column; gap: 5px; }
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.4;
+    animation: chipIn 0.15s ease;
+  }
+  .action-bullet {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #6C8EBF;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+  .action-text { flex: 1; }
+  .action-remove {
+    font-size: 13px;
+    color: rgba(255,255,255,0.15);
+    cursor: pointer;
+    transition: color 0.15s;
+    line-height: 1.4;
+  }
+  .action-remove:hover { color: #EF4444; }
+
+  /* DYNAMIC CURVE — neutral */
+  .dyn-curve-wrapper {
+    background: #1A1A1A;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 24px;
+    overflow-x: auto;
+    margin-top: 8px;
+  }
+  #dyn-curve-svg { width: 100%; height: 130px; }
+  .curve-hint {
+    font-size: 12px;
+    color: rgba(255,255,255,0.25);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+
+  /* LEGEND */
+  .legend {
+    display: flex;
+    gap: 24px;
+    padding: 0 48px 24px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+  }
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+
+  .section-divider {
+    margin: 16px 48px;
+    height: 1px;
+    background: rgba(255,255,255,0.06);
+  }
+  .section-title {
+    padding: 32px 48px 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--kfc-red);
+    text-transform: uppercase;
+  }
+
+  .dl-btn {
+    display: flex; align-items: center; gap: 8px;
+    border: none; border-radius: 8px; padding: 12px 20px;
+    font-family: 'DM Mono', monospace; font-size: 12px;
+    letter-spacing: 2px; text-transform: uppercase;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .dl-btn-primary { background: #6C8EBF; color: white; }
+  .dl-btn-primary:hover { background: #5a7aad; transform: translateY(-1px); }
+  .dl-btn-secondary { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.12); }
+  .dl-btn-secondary:hover { background: rgba(255,255,255,0.12); color: white; transform: translateY(-1px); }
+  .dl-btn:active { transform: scale(0.97) !important; }
+  .dl-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+  .dl-spinner { width:14px; height:14px; border:2px solid rgba(255,255,255,0.15); border-top-color:#6C8EBF; border-radius:50%; animation: spin 0.7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<!-- BLANK TEMPLATE -->
+<div class="section-title">// Customer Journey Map — Plantilla</div>
+<div class="template-section" id="cjm-capture">
+
+  <!-- Company name -->
+  <div class="company-bar">
+    <label>// Empresa:</label>
+    <input type="text" id="company-name" placeholder="NOMBRE DE LA EMPRESA" oninput="updateCompanyName()" />
+  </div>
+
+  <!-- PERSONA EDITABLE -->
+  <div class="persona-edit-bar">
+    <div class="pe-label">// Persona</div>
+
+    <div style="display:flex;gap:20px;align-items:flex-start;">
+      <!-- Avatar picker -->
+      <div class="pe-avatar-picker">
+        <div class="pe-avatar-display" id="pe-avatar" onclick="toggleAvatarPicker()">🙂</div>
+        <div class="pe-avatar-hint">clic para cambiar</div>
+        <div class="avatar-options" id="avatar-options">
+          <span class="avatar-opt" onclick="setAvatar('👨')">👨</span>
+          <span class="avatar-opt" onclick="setAvatar('👩')">👩</span>
+          <span class="avatar-opt" onclick="setAvatar('🧑')">🧑</span>
+          <span class="avatar-opt" onclick="setAvatar('👴')">👴</span>
+          <span class="avatar-opt" onclick="setAvatar('👵')">👵</span>
+          <span class="avatar-opt" onclick="setAvatar('🧒')">🧒</span>
+          <span class="avatar-opt" onclick="setAvatar('👨‍💼')">👨‍💼</span>
+          <span class="avatar-opt" onclick="setAvatar('👩‍💼')">👩‍💼</span>
+          <span class="avatar-opt" onclick="setAvatar('👨‍🎓')">👨‍🎓</span>
+          <span class="avatar-opt" onclick="setAvatar('👩‍🎓')">👩‍🎓</span>
+          <span class="avatar-opt" onclick="setAvatar('👨‍🔧')">👨‍🔧</span>
+          <span class="avatar-opt" onclick="setAvatar('👩‍🔧')">👩‍🔧</span>
+        </div>
+      </div>
+
+      <!-- Fields -->
+      <div class="pe-fields" style="flex:1;">
+        <div class="pe-field">
+          <label>Nombre</label>
+          <input type="text" id="pe-name" placeholder="Ej: María García" />
+        </div>
+        <div class="pe-field">
+          <label>Edad</label>
+          <input type="text" id="pe-age" placeholder="Ej: 34 años" />
+        </div>
+        <div class="pe-field full">
+          <label>Contexto del viaje</label>
+          <input type="text" id="pe-context" placeholder="Ej: Quiere comprar un producto por primera vez desde la app" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Tags -->
+    <div class="pe-tags-area">
+      <label>Características</label>
+      <div class="pe-tag-list" id="pe-tag-list"></div>
+      <input class="pe-tag-input" id="pe-tag-input" placeholder="+ agregar tag" onkeydown="addTagOnEnter(event)" />
+      <span style="font-size:10px;color:rgba(255,255,255,0.2);font-family:'DM Mono',monospace;margin-top:2px;">↵ Enter para agregar</span>
+    </div>
+  </div>
+
+  <div class="blank-grid">
+
+    <div class="blank-row-label">Etapa</div>
+    <div class="blank-header"><input id="stage1" placeholder="ETAPA 1" /></div>
+    <div class="blank-header"><input id="stage2" placeholder="ETAPA 2" /></div>
+    <div class="blank-header"><input id="stage3" placeholder="ETAPA 3" /></div>
+    <div class="blank-header"><input id="stage4" placeholder="ETAPA 4" /></div>
+    <div class="blank-header"><input id="stage5" placeholder="ETAPA 5" /></div>
+
+    <div class="blank-row-label">Touchpoints</div>
+    <div class="chip-cell" id="tp-cell-1" data-type="tp" data-stage="1"></div>
+    <div class="chip-cell" id="tp-cell-2" data-type="tp" data-stage="2"></div>
+    <div class="chip-cell" id="tp-cell-3" data-type="tp" data-stage="3"></div>
+    <div class="chip-cell" id="tp-cell-4" data-type="tp" data-stage="4"></div>
+    <div class="chip-cell" id="tp-cell-5" data-type="tp" data-stage="5"></div>
+
+    <div class="blank-row-label">Acciones</div>
+    <div class="action-cell" id="ac-cell-1"></div>
+    <div class="action-cell" id="ac-cell-2"></div>
+    <div class="action-cell" id="ac-cell-3"></div>
+    <div class="action-cell" id="ac-cell-4"></div>
+    <div class="action-cell" id="ac-cell-5"></div>
+
+    <!-- EMOTION ROW with emoji picker -->
+    <div class="blank-row-label">Emoción</div>
+    <div class="emoji-cell" id="emo-cell-1">
+      <div class="emoji-options">
+        <button class="emoji-btn" onclick="selectEmoji(1,'😄','joy')" title="Muy feliz">😄</button>
+        <button class="emoji-btn" onclick="selectEmoji(1,'😊','joy')" title="Contento">😊</button>
+        <button class="emoji-btn" onclick="selectEmoji(1,'😐','neutral')" title="Neutral">😐</button>
+        <button class="emoji-btn" onclick="selectEmoji(1,'😟','pain')" title="Preocupado">😟</button>
+        <button class="emoji-btn" onclick="selectEmoji(1,'😤','pain')" title="Frustrado">😤</button>
+        <button class="emoji-btn" onclick="selectEmoji(1,'😡','pain')" title="Enojado">😡</button>
+      </div>
+      <div class="emoji-label" id="emo-label-1">Selecciona una emoción</div>
+    </div>
+    <div class="emoji-cell" id="emo-cell-2">
+      <div class="emoji-options">
+        <button class="emoji-btn" onclick="selectEmoji(2,'😄','joy')" title="Muy feliz">😄</button>
+        <button class="emoji-btn" onclick="selectEmoji(2,'😊','joy')" title="Contento">😊</button>
+        <button class="emoji-btn" onclick="selectEmoji(2,'😐','neutral')" title="Neutral">😐</button>
+        <button class="emoji-btn" onclick="selectEmoji(2,'😟','pain')" title="Preocupado">😟</button>
+        <button class="emoji-btn" onclick="selectEmoji(2,'😤','pain')" title="Frustrado">😤</button>
+        <button class="emoji-btn" onclick="selectEmoji(2,'😡','pain')" title="Enojado">😡</button>
+      </div>
+      <div class="emoji-label" id="emo-label-2">Selecciona una emoción</div>
+    </div>
+    <div class="emoji-cell" id="emo-cell-3">
+      <div class="emoji-options">
+        <button class="emoji-btn" onclick="selectEmoji(3,'😄','joy')" title="Muy feliz">😄</button>
+        <button class="emoji-btn" onclick="selectEmoji(3,'😊','joy')" title="Contento">😊</button>
+        <button class="emoji-btn" onclick="selectEmoji(3,'😐','neutral')" title="Neutral">😐</button>
+        <button class="emoji-btn" onclick="selectEmoji(3,'😟','pain')" title="Preocupado">😟</button>
+        <button class="emoji-btn" onclick="selectEmoji(3,'😤','pain')" title="Frustrado">😤</button>
+        <button class="emoji-btn" onclick="selectEmoji(3,'😡','pain')" title="Enojado">😡</button>
+      </div>
+      <div class="emoji-label" id="emo-label-3">Selecciona una emoción</div>
+    </div>
+    <div class="emoji-cell" id="emo-cell-4">
+      <div class="emoji-options">
+        <button class="emoji-btn" onclick="selectEmoji(4,'😄','joy')" title="Muy feliz">😄</button>
+        <button class="emoji-btn" onclick="selectEmoji(4,'😊','joy')" title="Contento">😊</button>
+        <button class="emoji-btn" onclick="selectEmoji(4,'😐','neutral')" title="Neutral">😐</button>
+        <button class="emoji-btn" onclick="selectEmoji(4,'😟','pain')" title="Preocupado">😟</button>
+        <button class="emoji-btn" onclick="selectEmoji(4,'😤','pain')" title="Frustrado">😤</button>
+        <button class="emoji-btn" onclick="selectEmoji(4,'😡','pain')" title="Enojado">😡</button>
+      </div>
+      <div class="emoji-label" id="emo-label-4">Selecciona una emoción</div>
+    </div>
+    <div class="emoji-cell" id="emo-cell-5">
+      <div class="emoji-options">
+        <button class="emoji-btn" onclick="selectEmoji(5,'😄','joy')" title="Muy feliz">😄</button>
+        <button class="emoji-btn" onclick="selectEmoji(5,'😊','joy')" title="Contento">😊</button>
+        <button class="emoji-btn" onclick="selectEmoji(5,'😐','neutral')" title="Neutral">😐</button>
+        <button class="emoji-btn" onclick="selectEmoji(5,'😟','pain')" title="Preocupado">😟</button>
+        <button class="emoji-btn" onclick="selectEmoji(5,'😤','pain')" title="Frustrado">😤</button>
+        <button class="emoji-btn" onclick="selectEmoji(5,'😡','pain')" title="Enojado">😡</button>
+      </div>
+      <div class="emoji-label" id="emo-label-5">Selecciona una emoción</div>
+    </div>
+
+    <div class="blank-row-label">Pain Points</div>
+    <div class="chip-cell pain-chip-cell" id="pp-cell-1" data-type="pp" data-stage="1"></div>
+    <div class="chip-cell pain-chip-cell" id="pp-cell-2" data-type="pp" data-stage="2"></div>
+    <div class="chip-cell pain-chip-cell" id="pp-cell-3" data-type="pp" data-stage="3"></div>
+    <div class="chip-cell pain-chip-cell" id="pp-cell-4" data-type="pp" data-stage="4"></div>
+    <div class="chip-cell pain-chip-cell" id="pp-cell-5" data-type="pp" data-stage="5"></div>
+
+    <div class="blank-row-label">Oportunidades</div>
+    <div class="chip-cell opp-chip-cell" id="opp-cell-1" data-type="opp" data-stage="1"></div>
+    <div class="chip-cell opp-chip-cell" id="opp-cell-2" data-type="opp" data-stage="2"></div>
+    <div class="chip-cell opp-chip-cell" id="opp-cell-3" data-type="opp" data-stage="3"></div>
+    <div class="chip-cell opp-chip-cell" id="opp-cell-4" data-type="opp" data-stage="4"></div>
+    <div class="chip-cell opp-chip-cell" id="opp-cell-5" data-type="opp" data-stage="5"></div>
+
+  </div>
+
+  <!-- DYNAMIC EMOTION CURVE -->
+  <div style="margin-top: 32px;">
+    <h3 style="font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:3px;color:rgba(255,255,255,0.4);margin-bottom:8px;">// Curva de Emoción</h3>
+    <p class="curve-hint">→ Selecciona los emojis en la fila de emoción para ver la curva actualizarse en tiempo real</p>
+    <div class="dyn-curve-wrapper">
+      <svg id="dyn-curve-svg" viewBox="0 0 900 130" preserveAspectRatio="none">
+        <!-- Grid lines -->
+        <line x1="0" y1="25" x2="900" y2="25" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+        <line x1="0" y1="60" x2="900" y2="60" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4,4" stroke-width="1"/>
+        <line x1="0" y1="95" x2="900" y2="95" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+        <!-- Labels -->
+        <text x="6" y="23" fill="rgba(255,255,255,0.3)" font-size="9" font-family="monospace">POSITIVO</text>
+        <text x="6" y="62" fill="rgba(255,255,255,0.3)" font-size="9" font-family="monospace">NEUTRO</text>
+        <text x="6" y="98" fill="rgba(255,255,255,0.3)" font-size="9" font-family="monospace">NEGATIVO</text>
+        <!-- Stage dividers -->
+        <line x1="180" y1="10" x2="180" y2="115" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+        <line x1="360" y1="10" x2="360" y2="115" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+        <line x1="540" y1="10" x2="540" y2="115" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+        <line x1="720" y1="10" x2="720" y2="115" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+        <!-- Stage labels -->
+        <text id="clabel1" x="90" y="124" fill="rgba(255,255,255,0.25)" font-size="9" font-family="monospace" text-anchor="middle">ETAPA 1</text>
+        <text id="clabel2" x="270" y="124" fill="rgba(255,255,255,0.25)" font-size="9" font-family="monospace" text-anchor="middle">ETAPA 2</text>
+        <text id="clabel3" x="450" y="124" fill="rgba(255,255,255,0.25)" font-size="9" font-family="monospace" text-anchor="middle">ETAPA 3</text>
+        <text id="clabel4" x="630" y="124" fill="rgba(255,255,255,0.25)" font-size="9" font-family="monospace" text-anchor="middle">ETAPA 4</text>
+        <text id="clabel5" x="810" y="124" fill="rgba(255,255,255,0.25)" font-size="9" font-family="monospace" text-anchor="middle">ETAPA 5</text>
+        <!-- Defs -->
+        <defs>
+          <linearGradient id="dynGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#22C55E" stop-opacity="0.3"/>
+            <stop offset="50%" stop-color="#F59E0B" stop-opacity="0.3"/>
+            <stop offset="100%" stop-color="#22C55E" stop-opacity="0.3"/>
+          </linearGradient>
+        </defs>
+        <!-- Placeholder line (dotted, center) -->
+        <path id="dyn-fill" d="M 90,60 L 270,60 L 450,60 L 630,60 L 810,60 L 810,110 L 90,110 Z" fill="rgba(255,255,255,0.03)"/>
+        <path id="dyn-path" d="M 90,60 L 270,60 L 450,60 L 630,60 L 810,60" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="2" stroke-dasharray="6,4"/>
+        <!-- Dots -->
+        <circle id="dot1" cx="90" cy="60" r="6" fill="rgba(255,255,255,0.2)"/>
+        <circle id="dot2" cx="270" cy="60" r="6" fill="rgba(255,255,255,0.2)"/>
+        <circle id="dot3" cx="450" cy="60" r="6" fill="rgba(255,255,255,0.2)"/>
+        <circle id="dot4" cx="630" cy="60" r="6" fill="rgba(255,255,255,0.2)"/>
+        <circle id="dot5" cx="810" cy="60" r="6" fill="rgba(255,255,255,0.2)"/>
+        <!-- Emoji labels on curve -->
+        <text id="cemo1" x="90" y="50" text-anchor="middle" font-size="18">　</text>
+        <text id="cemo2" x="270" y="50" text-anchor="middle" font-size="18">　</text>
+        <text id="cemo3" x="450" y="50" text-anchor="middle" font-size="18">　</text>
+        <text id="cemo4" x="630" y="50" text-anchor="middle" font-size="18">　</text>
+        <text id="cemo5" x="810" y="50" text-anchor="middle" font-size="18">　</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- DOWNLOAD BUTTONS -->
+  <div style="margin-top: 40px; display:flex; justify-content:flex-end; align-items:center; gap:10px; flex-wrap:wrap;">
+    <div id="dl-status" style="display:none;align-items:center;gap:8px;font-family:'DM Mono',monospace;font-size:11px;color:rgba(255,255,255,0.4);letter-spacing:1px;">
+      <div class="dl-spinner"></div>
+      <span id="dl-status-text">Generando...</span>
+    </div>
+    <button id="download-html-btn" class="dl-btn dl-btn-secondary">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      HTML
+    </button>
+    <button id="download-png-btn" class="dl-btn dl-btn-secondary">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      PNG
+    </button>
+    <button id="download-pdf-btn" class="dl-btn dl-btn-primary">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      PDF
+    </button>
+  </div>
+
+</div>
+
+<script>
+  // ─── CHIP CELLS DATA ────────────────────────────
+  const chipData = {
+    tp:  {1:[],2:[],3:[],4:[],5:[]},
+    pp:  {1:[],2:[],3:[],4:[],5:[]},
+    opp: {1:[],2:[],3:[],4:[],5:[]},
+  };
+  const actionData = {1:[],2:[],3:[],4:[],5:[]};
+
+  const chipPlaceholders = {
+    tp:  'Ej: App móvil, Instagram...',
+    pp:  'Ej: Proceso lento, sin info...',
+    opp: 'Ej: Mejorar tiempos de respuesta...',
+  };
+  const chipClass = { tp:'tp-tag', pp:'pp-tag', opp:'opp-tag' };
+
+  function initChipCell(cellId, type, stage) {
+    const cell = document.getElementById(cellId);
+    if (!cell) return;
+    cell.innerHTML = `
+      <div class="chip-tags" id="${type}-tags-${stage}"></div>
+      <div class="chip-input-row">
+        <input class="chip-input" id="${type}-input-${stage}" placeholder="${chipPlaceholders[type]}" />
+        <div class="chip-add-btn" id="${type}-addbtn-${stage}">+</div>
+      </div>`;
+    document.getElementById(`${type}-input-${stage}`).addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); addChip(type, stage); }
+    });
+    document.getElementById(`${type}-addbtn-${stage}`).addEventListener('click', () => addChip(type, stage));
+  }
+
+  function addChip(type, stage) {
+    const input = document.getElementById(`${type}-input-${stage}`);
+    const val = input.value.trim();
+    if (!val) return;
+    chipData[type][stage].push(val);
+    input.value = '';
+    renderChips(type, stage);
+  }
+
+  function removeChip(type, stage, idx) {
+    chipData[type][stage].splice(idx, 1);
+    renderChips(type, stage);
+  }
+
+  function renderChips(type, stage) {
+    const container = document.getElementById(`${type}-tags-${stage}`);
+    if (!container) return;
+    const cls = chipClass[type];
+    container.innerHTML = chipData[type][stage].map((t, i) =>
+      `<span class="chip-tag ${cls}">${t}<span class="chip-remove" onclick="removeChip('${type}',${stage},${i})">×</span></span>`
+    ).join('');
+  }
+
+  // ─── ACTION CELLS ───────────────────────────────
+  function initActionCell(cellId, stage) {
+    const cell = document.getElementById(cellId);
+    if (!cell) return;
+    cell.innerHTML = `
+      <div class="action-items" id="ac-items-${stage}"></div>
+      <div class="chip-input-row" style="margin-top:4px;">
+        <input class="chip-input" id="ac-input-${stage}" placeholder="¿Qué hace el cliente aquí?" />
+        <div class="chip-add-btn" id="ac-addbtn-${stage}">+</div>
+      </div>`;
+    document.getElementById(`ac-input-${stage}`).addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); addAction(stage); }
+    });
+    document.getElementById(`ac-addbtn-${stage}`).addEventListener('click', () => addAction(stage));
+  }
+
+  function addAction(stage) {
+    const input = document.getElementById(`ac-input-${stage}`);
+    const val = input.value.trim();
+    if (!val) return;
+    actionData[stage].push(val);
+    input.value = '';
+    renderActions(stage);
+  }
+
+  function removeAction(stage, idx) {
+    actionData[stage].splice(idx, 1);
+    renderActions(stage);
+  }
+
+  function renderActions(stage) {
+    const container = document.getElementById(`ac-items-${stage}`);
+    if (!container) return;
+    container.innerHTML = actionData[stage].map((t, i) =>
+      `<div class="action-item"><div class="action-bullet"></div><div class="action-text">${t}</div><span class="action-remove" onclick="removeAction(${stage},${i})">×</span></div>`
+    ).join('');
+  }
+
+  // ─── PERSONA & AVATAR ───────────────────────────
+  function toggleAvatarPicker() {
+    document.getElementById('avatar-options').classList.toggle('open');
+  }
+  function setAvatar(emoji) {
+    document.getElementById('pe-avatar').textContent = emoji;
+    document.getElementById('avatar-options').classList.remove('open');
+  }
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.pe-avatar-picker')) {
+      const opts = document.getElementById('avatar-options');
+      if (opts) opts.classList.remove('open');
+    }
+  });
+
+  // ─── TAGS ───────────────────────────────────────
+  const tags = [];
+  function addTagOnEnter(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const input = document.getElementById('pe-tag-input');
+      const val = input.value.trim();
+      if (val && tags.length < 6) { tags.push(val); renderTags(); input.value = ''; }
+    }
+  }
+  function removeTag(i) { tags.splice(i, 1); renderTags(); }
+  function renderTags() {
+    const list = document.getElementById('pe-tag-list');
+    list.innerHTML = tags.map((t, i) =>
+      `<span class="pe-tag-item">${t}<span class="pe-tag-remove" onclick="removeTag(${i})">×</span></span>`
+    ).join('');
+  }
+
+  // ─── EMOTION CURVE ──────────────────────────────
+  const emoYMap = { '😄':20,'😊':30,'😐':60,'😟':88,'😤':95,'😡':102 };
+  const dotColorMap = { joy:'#6C8EBF', neutral:'#8BB8A8', pain:'#BF6C6C' };
+  const emoState = {1:null,2:null,3:null,4:null,5:null};
+  const emoTypeState = {1:null,2:null,3:null,4:null,5:null};
+  const emoLabelText = { '😄':'Muy feliz','😊':'Contento/a','😐':'Neutral','😟':'Preocupado/a','😤':'Frustrado/a','😡':'Enojado/a' };
+
+  function selectEmoji(stage, emoji, type) {
+    emoState[stage] = emoji; emoTypeState[stage] = type;
+    const cell = document.getElementById('emo-cell-' + stage);
+    cell.querySelectorAll('.emoji-btn').forEach(btn => btn.classList.toggle('selected', btn.textContent.trim() === emoji));
+    document.getElementById('emo-label-' + stage).textContent = emoLabelText[emoji] || '';
+    drawCurve();
+  }
+
+  function drawCurve() {
+    const xs = [90,270,450,630,810];
+    const ys = xs.map((_,i) => { const e = emoState[i+1]; return e ? emoYMap[e] : null; });
+    const anySelected = ys.some(y => y !== null);
+    const drawYs = ys.map(y => y !== null ? y : 60);
+
+    xs.forEach((x,i) => {
+      const s = i+1;
+      const dot = document.getElementById('dot'+s);
+      const color = emoTypeState[s] ? dotColorMap[emoTypeState[s]] : 'rgba(255,255,255,0.15)';
+      dot.setAttribute('cy', drawYs[i]); dot.setAttribute('fill', color);
+      dot.setAttribute('r', emoState[s] ? '7' : '5');
+      const cemo = document.getElementById('cemo'+s);
+      cemo.textContent = emoState[s] || ''; cemo.setAttribute('y', drawYs[i]-12);
+    });
+
+    for (let s=1;s<=5;s++) {
+      const inp = document.getElementById('stage'+s);
+      const lbl = document.getElementById('clabel'+s);
+      if (inp && lbl && inp.value.trim()) lbl.textContent = inp.value.trim().toUpperCase().substring(0,12);
+    }
+
+    function catmullToBezier(pts) {
+      let d = `M ${pts[0][0]},${pts[0][1]}`;
+      for (let i=0;i<pts.length-1;i++) {
+        const p0=pts[Math.max(0,i-1)], p1=pts[i], p2=pts[i+1], p3=pts[Math.min(pts.length-1,i+2)];
+        const cp1x=p1[0]+(p2[0]-p0[0])/6, cp1y=p1[1]+(p2[1]-p0[1])/6;
+        const cp2x=p2[0]-(p3[0]-p1[0])/6, cp2y=p2[1]-(p3[1]-p1[1])/6;
+        d += ` C ${cp1x},${cp1y} ${cp2x},${cp2y} ${p2[0]},${p2[1]}`;
+      } return d;
+    }
+
+    const pts = xs.map((x,i) => [x,drawYs[i]]);
+    const linePath = catmullToBezier(pts);
+    const fillPath = linePath + ` L ${xs[4]},115 L ${xs[0]},115 Z`;
+    const pathEl = document.getElementById('dyn-path');
+    const fillEl = document.getElementById('dyn-fill');
+
+    if (anySelected) {
+      pathEl.setAttribute('d', linePath); pathEl.setAttribute('stroke','#6C8EBF');
+      pathEl.setAttribute('stroke-dasharray','none'); pathEl.setAttribute('stroke-width','2.5');
+      pathEl.setAttribute('opacity','1'); fillEl.setAttribute('d', fillPath);
+      fillEl.setAttribute('fill','rgba(108,142,191,0.08)');
+    } else {
+      pathEl.setAttribute('d',`M 90,60 L 270,60 L 450,60 L 630,60 L 810,60`);
+      pathEl.setAttribute('stroke','rgba(255,255,255,0.12)'); pathEl.setAttribute('stroke-dasharray','6,4');
+      fillEl.setAttribute('fill','rgba(255,255,255,0.02)');
+    }
+  }
+
+  // ─── CAPTURE HELPERS ────────────────────────────
+  function setExportMode(on) {
+    document.querySelectorAll('.dl-btn').forEach(b => b.disabled = on);
+    const s = document.getElementById('dl-status');
+    s.style.display = on ? 'flex' : 'none';
+  }
+  function setStatusText(txt) { document.getElementById('dl-status-text').textContent = txt; }
+
+  async function captureSection() {
+    const el = document.getElementById('cjm-capture');
+    const hide = el.querySelectorAll('input, textarea, .chip-add-btn, .chip-remove, .action-remove, .pe-tag-remove, .pe-avatar-hint, .avatar-options, #dl-status, .dl-btn');
+    hide.forEach(i => { i._ov = i.style.visibility; i.style.visibility = 'hidden'; });
+    const canvas = await html2canvas(el, { backgroundColor: '#141414', scale: 2, useCORS: true, logging: false });
+    hide.forEach(i => i.style.visibility = i._ov || '');
+    return canvas;
+  }
+
+  async function downloadPNG() {
+    setExportMode(true); setStatusText('Generando PNG...');
+    try {
+      const canvas = await captureSection();
+      const company = document.getElementById('company-name').value.trim() || 'CJM';
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = 'CJM-' + company.replace(/\s+/g, '-') + '.png';
+      a.click();
+    } catch(e) { alert('Error al generar PNG: ' + e.message); }
+    setExportMode(false);
+  }
+
+  async function downloadPDF() {
+    setExportMode(true); setStatusText('Generando PDF...');
+    try {
+      const canvas = await captureSection();
+      const company = document.getElementById('company-name').value.trim() || 'CJM';
+      const { jsPDF } = window.jspdf;
+      const ratio = canvas.height / canvas.width;
+      const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      const W = pdf.internal.pageSize.getWidth(), H = pdf.internal.pageSize.getHeight();
+      let iw = W - 10, ih = iw * ratio;
+      if (ih > H - 10) { ih = H - 10; iw = ih / ratio; }
+      pdf.addImage(canvas.toDataURL('image/png'), 'PNG', (W-iw)/2, (H-ih)/2, iw, ih);
+      pdf.save('CJM-' + company.replace(/\s+/g, '-') + '.pdf');
+    } catch(e) { alert('Error al generar PDF: ' + e.message); }
+    setExportMode(false);
+  }
+
+  // ─── DOWNLOAD ───────────────────────────────────
+  function downloadTemplate() {
+    const company = document.getElementById('company-name').value.trim() || 'Mi Empresa';
+    const avatar = document.getElementById('pe-avatar').textContent.trim();
+    const peName = document.getElementById('pe-name').value.trim() || 'Nombre del persona';
+    const peAge = document.getElementById('pe-age').value.trim() || '';
+    const peContext = document.getElementById('pe-context').value.trim() || '';
+    const peTags = tags.map(t => `<span style="background:rgba(108,142,191,0.15);border:1px solid rgba(108,142,191,0.35);border-radius:20px;padding:3px 10px;font-size:12px;color:rgba(255,255,255,0.7);margin:2px;">${t}</span>`).join('');
+    const stages = [1,2,3,4,5].map(i => document.getElementById('stage'+i)?.value.trim() || `Etapa ${i}`);
+
+    const emoLabels = { '😄':'Muy feliz','😊':'Contento/a','😐':'Neutral','😟':'Preocupado/a','😤':'Frustrado/a','😡':'Enojado/a' };
+    const emoColors = { joy:'#6C8EBF', neutral:'#8BB8A8', pain:'#BF6C6C' };
+    const curveSVG = document.getElementById('dyn-curve-svg').outerHTML;
+
+    const cellStyle = `border:1px solid rgba(255,255,255,0.08);padding:12px;background:#181818;vertical-align:top;min-width:140px;`;
+    const labelStyle = `border:1px solid rgba(255,255,255,0.06);padding:10px 8px;background:#141414;font-family:monospace;font-size:10px;color:rgba(255,255,255,0.35);letter-spacing:1px;text-transform:uppercase;white-space:nowrap;`;
+    const headerStyle = `border:1px solid rgba(255,255,255,0.08);border-bottom:3px solid #6C8EBF;padding:12px;background:#1E1E1E;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;color:white;`;
+    const chipStyleTP  = `display:inline-flex;align-items:center;gap:4px;background:rgba(108,142,191,0.15);border:1px solid rgba(108,142,191,0.4);color:#9BB8D4;padding:3px 8px;border-radius:4px;font-size:11px;font-family:monospace;margin:2px;`;
+    const chipStylePP  = `display:inline-flex;align-items:center;gap:4px;background:rgba(191,108,108,0.12);border:1px solid rgba(191,108,108,0.4);color:#D49B9B;padding:3px 8px;border-radius:4px;font-size:11px;font-family:monospace;margin:2px;`;
+    const chipStyleOPP = `display:inline-flex;align-items:center;gap:4px;background:rgba(139,184,168,0.12);border:1px solid rgba(139,184,168,0.35);color:#8BB8A8;padding:3px 8px;border-radius:4px;font-size:11px;font-family:monospace;margin:2px;`;
+
+    const renderChipsHTML = (type, stage, style) =>
+      chipData[type][stage].length
+        ? chipData[type][stage].map(t => `<span style="${style}">${t}</span>`).join('')
+        : '<span style="color:rgba(255,255,255,0.15);font-size:11px;">—</span>';
+
+    const renderActionsHTML = (stage) =>
+      actionData[stage].length
+        ? actionData[stage].map(t => `<div style="display:flex;align-items:flex-start;gap:6px;font-size:12px;color:rgba(255,255,255,0.65);margin-bottom:5px;"><div style="width:6px;height:6px;border-radius:50%;background:#6C8EBF;margin-top:4px;flex-shrink:0;"></div>${t}</div>`).join('')
+        : '<span style="color:rgba(255,255,255,0.15);font-size:11px;">—</span>';
+
+    const renderEmoHTML = (stage) => {
+      const e = emoState[stage]; const t = emoTypeState[stage];
+      const color = t ? emoColors[t] : 'rgba(255,255,255,0.4)';
+      return e
+        ? `<div style="text-align:center;padding:6px 4px;"><div style="font-size:24px;">${e}</div><div style="font-size:11px;color:${color};margin-top:4px;">${emoLabels[e]||''}</div></div>`
+        : '<div style="color:rgba(255,255,255,0.15);font-size:11px;text-align:center;padding:10px;">—</div>';
+    };
+
+    const rows = [
+      { label:'Touchpoints',   cells:[1,2,3,4,5].map(s => renderChipsHTML('tp',s,chipStyleTP)) },
+      { label:'Acciones',      cells:[1,2,3,4,5].map(s => renderActionsHTML(s)) },
+      { label:'Emoción',       cells:[1,2,3,4,5].map(s => renderEmoHTML(s)) },
+      { label:'Pain Points',   cells:[1,2,3,4,5].map(s => renderChipsHTML('pp',s,chipStylePP)) },
+      { label:'Oportunidades', cells:[1,2,3,4,5].map(s => renderChipsHTML('opp',s,chipStyleOPP)) },
+    ];
+    const tableRows = rows.map(r =>
+      `<tr><td style="${labelStyle}">${r.label}</td>${r.cells.map(c => `<td style="${cellStyle}">${c}</td>`).join('')}</tr>`
+    ).join('');
+
+    const html = `<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>CJM — ${company}</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>*{margin:0;padding:0;box-sizing:border-box;}body{background:#141414;color:#fff;font-family:'DM Sans',sans-serif;padding:40px;min-width:900px;}</style>
+</head><body>
+<div style="background:#1A1A1A;border-bottom:3px solid #6C8EBF;padding:24px 32px;display:flex;align-items:center;gap:20px;border-radius:10px 10px 0 0;">
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:3px;color:#6C8EBF;">${company}</div>
+  <div style="border-left:2px solid rgba(255,255,255,0.15);padding-left:20px;">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:3px;">Customer Journey Map</div>
+    <div style="font-size:12px;color:rgba(255,255,255,0.45);margin-top:3px;font-family:'DM Mono',monospace;">Generado con CJM Builder</div>
+  </div>
+</div>
+<div style="background:#1E1E1E;border:1px solid rgba(255,255,255,0.08);border-top:none;padding:20px 32px;display:flex;align-items:center;gap:20px;margin-bottom:24px;border-radius:0 0 10px 10px;">
+  <div style="font-family:'DM Mono',monospace;font-size:11px;color:#6C8EBF;letter-spacing:2px;">// PERSONA</div>
+  <div style="width:48px;height:48px;background:#2A2A2A;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">${avatar}</div>
+  <div>
+    <div style="font-size:17px;font-weight:600;">${peName}${peAge?' · '+peAge:''}</div>
+    ${peContext?`<div style="font-size:12px;color:rgba(255,255,255,0.5);margin-top:3px;">${peContext}</div>`:''}
+  </div>
+  ${peTags?`<div style="margin-left:auto;display:flex;flex-wrap:wrap;gap:6px;">${peTags}</div>`:''}
+</div>
+<div style="overflow-x:auto;">
+  <table style="width:100%;border-collapse:collapse;min-width:900px;">
+    <thead><tr><td style="${labelStyle}"></td>${stages.map(s=>`<td style="${headerStyle}">${s.toUpperCase()}</td>`).join('')}</tr></thead>
+    <tbody>${tableRows}</tbody>
+  </table>
+</div>
+<div style="margin-top:32px;">
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:3px;color:rgba(255,255,255,0.35);margin-bottom:12px;">// Curva de Emoción</div>
+  <div style="background:#1A1A1A;border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:20px;overflow-x:auto;">${curveSVG}</div>
+</div>
+</body></html>`;
+
+    const blob = new Blob([html], {type:'text/html'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `CJM-${company.replace(/\s+/g,'-')}.html`; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // ─── INIT ────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', () => {
+    [1,2,3,4,5].forEach(s => {
+      initChipCell(`tp-cell-${s}`,  'tp',  s);
+      initChipCell(`pp-cell-${s}`,  'pp',  s);
+      initChipCell(`opp-cell-${s}`, 'opp', s);
+      initActionCell(`ac-cell-${s}`, s);
+    });
+    [1,2,3,4,5].forEach(s => {
+      const inp = document.getElementById('stage'+s);
+      if (inp) inp.addEventListener('input', drawCurve);
+    });
+    document.getElementById('download-html-btn')?.addEventListener('click', downloadTemplate);
+    document.getElementById('download-png-btn')?.addEventListener('click', downloadPNG);
+    document.getElementById('download-pdf-btn')?.addEventListener('click', downloadPDF);
+  });
+</script>
+
+</body>
+</html>
